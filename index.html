@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geheim signaal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: geheimzinnig, speels, voor een 17-jarige scout op pakjesavond
+   IDEA: een oude veldzender / radio-ontvanger in een tent bij nacht
+   PICTURE: grote ronde zendknop met een gloeiend lampje dat meeknippert
+   COLOUR and TYPE: nachtblauw, tentgroen-grijs als support, kampvuuroranje accent; Special Elite + Overpass
+   LAYOUT: één kolom, ontvanger in het midden, bediening eronder */
+:root{color-scheme:dark;--bg:#0d1b2a;--panel:#16283b;--ink:#f3ead8;--dim:#9fb0c0;--fire:#ff8a2a;--glow:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 120%,#3a2414 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;display:flex;align-items:center;justify-content:center}
+.wrap{width:min(560px,100%);padding:40px 20px 56px;text-align:center}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 80% 12%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 65% 30%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 30% 8%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 90% 40%,#fff5 50%,transparent 51%)}
+h1{font:400 clamp(32px,7vw,46px)/1.05 "Special Elite",monospace;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--dim);margin:0 auto 32px;max-width:40ch}
+.radio{position:relative;margin:0 auto 28px;width:min(300px,78vw);aspect-ratio:1;border-radius:28px;background:linear-gradient(160deg,#2b3f52,#132232);box-shadow:0 18px 40px #0008,inset 0 2px 0 #ffffff1a;display:grid;place-items:center}
+.radio::before{content:"";position:absolute;top:-46px;right:22%;width:4px;height:52px;background:linear-gradient(#cfd8e0,#6b7a88);border-radius:2px;transform:rotate(14deg);transform-origin:bottom}
+.lamp{position:absolute;top:18px;left:18px;width:18px;height:18px;border-radius:50%;background:#4a2a12;box-shadow:inset 0 2px 3px #0006;transition:background .03s,box-shadow .03s}
+.lamp.on{background:var(--glow);box-shadow:0 0 18px 6px #ffb44a99}
+.grill{position:absolute;inset:auto 18px 18px auto;width:70px;height:40px;background:repeating-linear-gradient(90deg,#0b1723 0 4px,transparent 4px 9px);border-radius:6px;opacity:.8}
+#play{width:62%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffb45e,var(--fire) 45%,#b4520f);color:#2a1406;font:800 20px/1.1 Overpass,sans-serif;box-shadow:0 10px 0 #7a360a,0 14px 26px #0009;transition:transform .08s,box-shadow .08s}
+#play:active{transform:translateY(6px);box-shadow:0 4px 0 #7a360a,0 6px 14px #0009}
+#play:focus-visible,.ctl button:focus-visible,summary:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
+#play[disabled]{filter:saturate(.6) brightness(.85);cursor:default}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}
+.ctl button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #ffffff33;background:var(--panel);color:var(--ink);font:700 15px Overpass,sans-serif;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{min-height:1.6em;color:var(--glow);font-family:"Special Elite",monospace;margin-bottom:26px}
+.tip{color:var(--dim);font-size:15px;max-width:42ch;margin:0 auto 22px}
+details{text-align:left;background:#ffffff0d;border-radius:14px;padding:4px 16px;margin-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim);font-size:15px}
+.table{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px 12px;padding:6px 0 16px;font:15px "Special Elite",monospace}
+.table span b{color:var(--fire);font-family:Overpass,sans-serif;margin-right:6px}
+@media(prefers-reduced-motion:reduce){.lamp,#play{transition:none}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main class="wrap">
+  <h1>Binnenkomend signaal</h1>
+  <p class="sub">Doe je nieuwe oordopjes in en druk op de knop. Kort piepje = punt, lang piepje = streep.</p>
+
+  <div class="radio">
+    <span class="lamp" id="lamp" aria-hidden="true"></span>
+    <span class="grill" aria-hidden="true"></span>
+    <button id="play" type="button">Ontvang<br>signaal</button>
+  </div>
+
+  <div class="ctl" role="group" aria-label="Snelheid">
+    <button type="button" data-speed="normal" aria-pressed="true">Normaal</button>
+    <button type="button" data-speed="slow" aria-pressed="false">Langzaam</button>
+  </div>
+  <div class="status" id="status" aria-live="polite">Wachten op ontvangst…</div>
+
+  <p class="tip">Schrijf mee met pen en papier. Tussen letters zit een korte stilte, tussen woorden een langere. Je mag het zo vaak afspelen als je wilt.</p>
+
+  <details>
+    <summary>Noodpakket: morsetabel (alleen als je echt vastzit)</summary>
+    <div class="table" id="table"></div>
+  </details>
+</main>
+<script>
+{
+  const MSG = "OP JE KAMER";
+  const CODE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+  const SPEEDS = { normal:{unit:0.08, gap:3.5}, slow:{unit:0.12, gap:5} };
+  let speed = "normal", ctx = null, playing = false;
+
+  const playBtn = document.getElementById("play");
+  const lamp = document.getElementById("lamp");
+  const status = document.getElementById("status");
+
+  document.getElementById("table").innerHTML = Object.entries(CODE)
+    .map(([l,c]) => `<span><b>${l}</b>${c.replace(/\./g,"·").replace(/-/g,"–")}</span>`).join("");
+
+  document.querySelectorAll(".ctl button").forEach(b => b.addEventListener("click", () => {
+    speed = b.dataset.speed;
+    document.querySelectorAll(".ctl button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  }));
+
+  function schedule() {
+    const { unit, gap } = SPEEDS[speed];
+    const events = []; let t = 0.3;
+    for (const word of MSG.split(" ")) {
+      for (const letter of word) {
+        const sym = CODE[letter];
+        for (let i = 0; i < sym.length; i++) {
+          const d = sym[i] === "." ? unit : unit * 3;
+          events.push([t, d]); t += d + unit;
+        }
+        t += unit * 2 * gap;
+      }
+      t += unit * 4 * gap;
+    }
+    return { events, total: t };
+  }
+
+  playBtn.addEventListener("click", async () => {
+    if (playing) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") await ctx.resume();
+    } catch (e) { status.textContent = "Geluid lukt niet in deze browser."; return; }
+    playing = true; playBtn.disabled = true; status.textContent = "Ontvangen…";
+    const { events, total } = schedule();
+    const start = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.value = 660; osc.type = "sine"; g.gain.value = 0;
+    osc.connect(g).connect(ctx.destination); osc.start(start);
+    for (const [t, d] of events) {
+      g.gain.setValueAtTime(0, start + t);
+      g.gain.linearRampToValueAtTime(0.5, start + t + 0.005);
+      g.gain.setValueAtTime(0.5, start + t + d - 0.005);
+      g.gain.linearRampToValueAtTime(0, start + t + d);
+      setTimeout(() => lamp.classList.add("on"), t * 1000);
+      setTimeout(() => lamp.classList.remove("on"), (t + d) * 1000);
+    }
+    osc.stop(start + total);
+    setTimeout(() => {
+      playing = false; playBtn.disabled = false;
+      playBtn.innerHTML = "Nog een<br>keer";
+      status.textContent = "Signaal beëindigd. Gelukt?";
+    }, total * 1000);
+  });
+}
+</script>
+</body>
+</html>
